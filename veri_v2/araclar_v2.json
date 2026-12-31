@@ -1,0 +1,318 @@
+[
+  {
+    "name": "ae_paket",
+    "grup": "padros",
+    "description": "ae ile Termux paketi kur, kaldır, ara, güncelle veya listele.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "islem": {
+          "type": "string",
+          "enum": [
+            "kur",
+            "kaldir",
+            "ara",
+            "guncelle",
+            "liste"
+          ]
+        },
+        "paket": {
+          "type": "string",
+          "description": "Paket adı"
+        }
+      },
+      "required": [
+        "islem"
+      ]
+    }
+  },
+  {
+    "name": "padros_sistem",
+    "grup": "padros",
+    "description": "termux-padros durum, güncelleme, masaüstü, menü veya izle komutu.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "islem": {
+          "type": "string",
+          "enum": [
+            "durum",
+            "guncelle",
+            "masaustu_ac",
+            "masaustu_kapat",
+            "menu",
+            "izle"
+          ]
+        }
+      },
+      "required": [
+        "islem"
+      ]
+    }
+  },
+  {
+    "name": "padros_yedek",
+    "grup": "padros",
+    "description": "Termux ortamını şifreli olarak GitHub yedeğine gönder, geri al veya durumuna bak.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "islem": {
+          "type": "string",
+          "enum": [
+            "gonder",
+            "al",
+            "durum"
+          ]
+        }
+      },
+      "required": [
+        "islem"
+      ]
+    }
+  },
+  {
+    "name": "padros_arac",
+    "grup": "padros",
+    "description": "Padros araçlarını (hilal/gez, izci, paylas, mehtap) çalıştır.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "arac": {
+          "type": "string",
+          "enum": [
+            "hilal",
+            "izci",
+            "paylas",
+            "mehtap"
+          ]
+        },
+        "hedef": {
+          "type": "string",
+          "description": "URL, dosya, alan adı veya ac/kapat"
+        },
+        "torsuz": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "arac"
+      ]
+    }
+  },
+  {
+    "name": "pil",
+    "grup": "cihaz",
+    "description": "Telefonun pil yüzdesi, şarj ve sıcaklık bilgisini göster.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "fener",
+    "grup": "cihaz",
+    "description": "Telefon fenerini aç veya kapat.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "durum": {
+          "type": "string",
+          "enum": [
+            "ac",
+            "kapat"
+          ]
+        }
+      },
+      "required": [
+        "durum"
+      ]
+    }
+  },
+  {
+    "name": "parlaklik",
+    "grup": "cihaz",
+    "description": "Ekran parlaklığını 0-255 arası ayarla veya otomatik yap.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "deger": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "otomatik": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "ses",
+    "grup": "cihaz",
+    "description": "Ses düzeylerini göster veya kanal sesini 0-15 arası ayarla.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "kanal": {
+          "type": "string",
+          "enum": [
+            "muzik",
+            "zil",
+            "bildirim",
+            "alarm",
+            "sistem",
+            "arama"
+          ]
+        },
+        "duzey": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "titret",
+    "grup": "cihaz",
+    "description": "Telefonu belirtilen milisaniye titret.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "sure_ms": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 10000
+        },
+        "zorla": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "bildirim",
+    "grup": "iletisim",
+    "description": "Android bildirim çubuğunda başlık ve içerikli bildirim göster.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "baslik": {
+          "type": "string"
+        },
+        "icerik": {
+          "type": "string"
+        },
+        "ses": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "baslik",
+        "icerik"
+      ]
+    }
+  },
+  {
+    "name": "pano",
+    "grup": "iletisim",
+    "description": "Android panosunu oku veya verilen metni panoya kopyala.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "islem": {
+          "type": "string",
+          "enum": [
+            "oku",
+            "kopyala"
+          ]
+        },
+        "metin": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "islem"
+      ]
+    }
+  },
+  {
+    "name": "wifi",
+    "grup": "ag",
+    "description": "Bağlı Wi-Fi bilgisini göster, ağları tara veya Wi-Fi'ı aç/kapat.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "islem": {
+          "type": "string",
+          "enum": [
+            "bilgi",
+            "tara",
+            "ac",
+            "kapat"
+          ]
+        }
+      },
+      "required": [
+        "islem"
+      ]
+    }
+  },
+  {
+    "name": "konum",
+    "grup": "ag",
+    "description": "Telefonun GPS veya ağ tabanlı konumunu al.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "kaynak": {
+          "type": "string",
+          "enum": [
+            "gps",
+            "ag",
+            "pasif"
+          ]
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "sms_arama",
+    "grup": "iletisim",
+    "description": "SMS listele, SMS gönder, arama geçmişine bak veya numara ara.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "islem": {
+          "type": "string",
+          "enum": [
+            "sms_listele",
+            "sms_gonder",
+            "aramalar",
+            "ara"
+          ]
+        },
+        "numara": {
+          "type": "string"
+        },
+        "metin": {
+          "type": "string"
+        },
+        "sayi": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "islem"
+      ]
+    }
+  }
+]

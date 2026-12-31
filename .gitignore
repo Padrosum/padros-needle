@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+kaynak/
+veri/
+cikti/
+cikti_v2/
+*.cact
+*.tgz
+*.tar.gz
+*.safetensors
+android-paket/android-arm64/
+android-paket/cactus

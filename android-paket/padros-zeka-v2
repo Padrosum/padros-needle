@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Padros Needle v2 yerel Termux ajanı (14 çekirdek araç: ae + termux-padros + 10 temel ajan komutu).
+
+Kullanım:
+  padros-zeka-v2 "ae ile hilal kur"             # üreteceği komutu gösterir (güvenli önizleme)
+  padros-zeka-v2 --calistir "pil kaç kaldı"     # güvenli komutları doğrudan çalıştırır
+  padros-zeka-v2 --json "feneri aç"             # ham model JSON çıktısı
+"""
+import argparse, json, os, re, shlex, subprocess, sys, tempfile
+
+DIZIN = os.path.dirname(os.path.abspath(__file__))
+MODEL = os.environ.get("PADROS_NEEDLE_V2_MODEL", os.path.join(DIZIN, "padros-termux-v2.cact"))
+CACTUS_BIN = os.environ.get("PADROS_CACTUS_BIN", os.path.join(DIZIN, "cactus"))
+SEMA_YOL = os.path.join(DIZIN, "araclar_v2.json")
+
+HASSAS = {"sms_arama"}  # ara ve sms_gonder onay ister
+
+IPUCU = {
+    "ae_paket": ["ae", "paket", "kur", "yukle", "kaldir", "sil", "ara", "guncelle", "liste", "-s", "-r", "-syu"],
+    "padros_sistem": ["padros", "termux-padros", "durum", "guncelle", "masaustu", "tmux", "menu", "izle", "sistem"],
+    "padros_yedek": ["yedek", "github", "sifreli", "geri", "gonder"],
+    "padros_arac": ["hilal", "gez", "tor", "izci", "osint", "paylas", "qr", "mehtap", "neovim"],
+    "pil": ["pil", "batarya", "sarj", "yuzde", "sicaklik"],
+    "fener": ["fener", "flas", "isik", "yak", "sondur"],
+    "parlaklik": ["parlak", "ekran", "isigini", "otomatik"],
+    "ses": ["ses", "muzik", "zil", "alarm", "duzey", "seviye", "kanal"],
+    "titret": ["titret", "titresim", "ms", "milisaniye"],
+    "bildirim": ["bildirim", "baslik", "icerik", "uyari", "goster"],
+    "pano": ["pano", "kopyala", "yapistir"],
+    "wifi": ["wifi", "wi-fi", "ip", "kablosuz", "ag", "tara"],
+    "konum": ["konum", "gps", "nerede", "enlem", "boylam"],
+    "sms_arama": ["sms", "mesaj", "ara", "arama", "numara", "telefon"],
+}
+
+
+def _katla(s):
+    return s.replace("İ", "i").replace("I", "ı").lower().translate(str.maketrans("çğıöşü", "cgiosu"))
+
+
+def _pencere5(istek, tum):
+    """Eğitimle birebir aynı 5 araçlık kompakt pencere seçer."""
+    k = _katla(istek)
+    puan = {}
+    for a in tum:
+        ad = a["name"]
+        puan[ad] = sum(2 if re.search(rf"\b{re.escape(w)}", k) else 1 for w in IPUCU.get(ad, []) if w in k)
+    sirali = sorted(tum, key=lambda a: (-puan[a["name"]], a["name"]))
+    if puan[sirali[0]["name"]] == 0:
+        varsayilan = ["ae_paket", "padros_sistem", "pil", "fener", "wifi"]
+        return [a for a in tum if a["name"] in varsayilan]
+    return sirali[:5]
+
+
+def _komuta_cevir(ad, a):
+    q = shlex.quote
+    if ad == "ae_paket":
+        isl = a.get("islem")
+        if isl == "guncelle": return "ae -Syu"
+        if isl == "liste": return "ae -Q"
+        if isl == "kur": return f"ae -S {q(str(a.get('paket', '')))}"
+        if isl == "kaldir": return f"ae -R {q(str(a.get('paket', '')))}"
+        return f"ae -Ss {q(str(a.get('paket', '')))}"
+    if ad == "padros_sistem":
+        return {"durum": "durum", "guncelle": "guncelle", "masaustu_ac": "masaustu ac",
+                "masaustu_kapat": "masaustu kapat", "menu": "menu", "izle": "izle"}.get(a.get("islem", "durum"), "durum")
+    if ad == "padros_yedek":
+        return f"yedek {a.get('islem', 'durum')}"
+    if ad == "padros_arac":
+        ar = a.get("arac")
+        hd = str(a.get("hedef", ""))
+        if ar == "hilal": return f"gez {'--torsuz ' if a.get('torsuz') else ''}{q(hd)}"
+        if ar == "izci": return f"izci {q(hd)}"
+        if ar == "paylas": return f"paylas {q(hd)}"
+        return f"mehtap {q(hd or 'ac')}"
+    if ad == "pil": return "ajan pil"
+    if ad == "fener": return f"ajan fener {'aç' if a.get('durum') == 'ac' else 'kapat'}"
+    if ad == "parlaklik":
+        return "ajan parlaklık otomatik" if a.get("otomatik") else f"ajan parlaklık {a.get('deger', 128)}"
+    if ad == "ses":
+        if "kanal" not in a: return "ajan ses"
+        kn = {"muzik": "müzik", "zil": "zil", "bildirim": "bildirim", "alarm": "alarm", "sistem": "sistem", "arama": "arama"}.get(a["kanal"], a["kanal"])
+        return f"ajan ses {kn} {a.get('duzey', 5)}"
+    if ad == "titret":
+        c = ["ajan", "titret"]
+        if "sure_ms" in a: c += ["--süre", str(a["sure_ms"])]
+        if a.get("zorla"): c.append("--zorla")
+        return " ".join(c)
+    if ad == "bildirim":
+        c = ["ajan", "bildirim", "--başlık", q(str(a.get("baslik", ""))), "--içerik", q(str(a.get("icerik", "")))]
+        if a.get("ses"): c.append("--ses")
+        return " ".join(c)
+    if ad == "pano":
+        return "ajan pano" if a.get("islem") == "oku" else f"ajan kopyala {q(str(a.get('metin', '')))}"
+    if ad == "wifi":
+        return {"bilgi": "ajan wifi", "tara": "ajan wifi-ağlar", "ac": "ajan wifi-güç aç", "kapat": "ajan wifi-güç kapat"}.get(a.get("islem", "bilgi"), "ajan wifi")
+    if ad == "konum":
+        if a.get("kaynak"):
+            return f"ajan konum --kaynak {({'ag': 'ağ'}.get(a['kaynak'], a['kaynak']))}"
+        return "ajan konum"
+    if ad == "sms_arama":
+        isl = a.get("islem")
+        if isl == "sms_listele": return f"ajan sms --sayı {a.get('sayi', 10)}"
+        if isl == "aramalar": return f"ajan aramalar --sayı {a.get('sayi', 10)}"
+        if isl == "sms_gonder": return f"ajan sms-gönder --kime {q(str(a.get('numara', '')))} {q(str(a.get('metin', '')))}"
+        return f"ajan telefonla {q(str(a.get('numara', '')))}"
+    return f"# bilinmeyen: {ad} {a}"
+
+
+def main():
+    p = argparse.ArgumentParser(description="Padros Needle v2 yerel Termux ajanı")
+    p.add_argument("istek", help="Türkçe doğal dil isteği")
+    p.add_argument("--calistir", action="store_true")
+    p.add_argument("--zorla", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--model", default=MODEL)
+    p.add_argument("--cactus", default=CACTUS_BIN)
+    args = p.parse_args()
+
+    tum = json.load(open(SEMA_YOL, encoding="utf-8"))
+    pencere = _pencere5(args.istek, tum)
+    temiz = [{"name": a["name"], "description": a["description"], "parameters": a["parameters"]} for a in pencere]
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+        json.dump(temiz, tf, ensure_ascii=False)
+        tf_yol = tf.name
+    try:
+        out = subprocess.check_output(
+            [args.cactus, "--model", args.model, "--tools", tf_yol, "--prompt", args.istek, "--max", "192"],
+            text=True,
+        )
+    finally:
+        os.unlink(tf_yol)
+
+    yanit = json.loads(out)
+    if args.json:
+        print(json.dumps(yanit, ensure_ascii=False, indent=2))
+        return
+
+    cagrilar = yanit.get("function_calls") or []
+    if not cagrilar:
+        print("Araç çağrısı yok (kapsam dışı).")
+        return
+
+    for c in cagrilar:
+        ad, arg = c["name"], c.get("arguments", {})
+        komut = _komuta_cevir(ad, arg)
+        print(f"→ [{ad}] {komut}")
+        if args.calistir:
+            hassas = ad in HASSAS and arg.get("islem") in ("ara", "sms_gonder")
+            if hassas and not args.zorla:
+                if input("Hassas komut, çalıştırılsın mı? [e/H] ").strip().lower() != "e":
+                    print("İptal edildi.")
+                    continue
+            subprocess.run(komut, shell=True)
+
+
+if __name__ == "__main__":
+    main()

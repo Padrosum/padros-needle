@@ -1,0 +1,112 @@
+  fetch     checkpoints/needle3.safetensors  downloading from Hugging Face
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  backend   gpu  float32
+  depth     20 layers
+  fetch     tokenizer tokenizer  downloading from Hugging Face
+  skipped 955 example(s) longer than 512 tokens
+  data      1705 examples  seq_len 512  cap 512
+  numerics  CQ W4 STE + A8 (matches export)
+  lora      rank 32  alpha 64  5 weight groups
+  holdout   17 examples for validation
+  schedule  338 steps  warmup 16  cosine decay  clip 1.0  (compiling...)
+E1231 15:55:00.360107    7818 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %div.755 = f32[6,18432,1,128]{3,2,1,0} divide(%constant.2017, %div.754), metadata={op_name="jit(train_step)/jvp()/div" stack_frame_id=639}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1231 15:55:01.087963    7674 slow_operation_alarm.cc:140] The operation took 1.729952069s
+Constant folding an instruction is taking > 1s:
+
+  %div.755 = f32[6,18432,1,128]{3,2,1,0} divide(%constant.2017, %div.754), metadata={op_name="jit(train_step)/jvp()/div" stack_frame_id=639}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+  step      6/338  loss 0.7732
+  step      12/338  loss 0.4950
+  step      18/338  loss 0.4960
+  step      24/338  loss 0.7016
+  step      30/338  loss 0.4369
+  step      36/338  loss 0.5171
+  step      42/338  loss 0.4682
+  step      48/338  loss 0.4129
+  step      54/338  loss 0.4395
+  step      60/338  loss 0.2500
+  step      66/338  loss 0.2310
+  step      72/338  loss 0.1732
+  step      78/338  loss 0.1231
+  step      84/338  loss 0.1143
+  step      90/338  loss 0.1822
+  step      96/338  loss 0.1355
+  step      102/338  loss 0.1317
+  step      108/338  loss 0.1607
+  step      114/338  loss 0.1987
+  step      120/338  loss 0.1116
+  step      126/338  loss 0.1849
+  step      132/338  loss 0.1900
+  step      138/338  loss 0.1050
+  step      144/338  loss 0.1860
+  step      150/338  loss 0.0630
+  step      156/338  loss 0.1286
+  step      162/338  loss 0.0776
+  step      168/338  loss 0.0911
+E1231 16:02:04.237235    7818 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 2s:
+
+  %div.791 = f32[6,18432,1,128]{3,2,1,0} divide(%constant.2197, %div.790), metadata={op_name="jit(train_step)/jvp()/div" stack_frame_id=639}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1231 16:02:04.267260    7674 slow_operation_alarm.cc:140] The operation took 2.030129675s
+Constant folding an instruction is taking > 2s:
+
+  %div.791 = f32[6,18432,1,128]{3,2,1,0} divide(%constant.2197, %div.790), metadata={op_name="jit(train_step)/jvp()/div" stack_frame_id=639}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+  epoch     1/2  loss 0.0627  val 0.0797
+  step      174/338  loss 0.2408
+  step      180/338  loss 0.0586
+  step      186/338  loss 0.0639
+  step      192/338  loss 0.0471
+  step      198/338  loss 0.0539
+  step      204/338  loss 0.0371
+  step      210/338  loss 0.1724
+  step      216/338  loss 0.0750
+  step      222/338  loss 0.0872
+  step      228/338  loss 0.0476
+  step      234/338  loss 0.0784
+  step      240/338  loss 0.0864
+  step      246/338  loss 0.0731
+  step      252/338  loss 0.0485
+  step      258/338  loss 0.1274
+  step      264/338  loss 0.0759
+  step      270/338  loss 0.0710
+  step      276/338  loss 0.0952
+  step      282/338  loss 0.1079
+  step      288/338  loss 0.1806
+  step      294/338  loss 0.0839
+  step      300/338  loss 0.1109
+  step      306/338  loss 0.1745
+  step      312/338  loss 0.0282
+  step      318/338  loss 0.0974
+  step      324/338  loss 0.0399
+  step      330/338  loss 0.1212
+  step      336/338  loss 0.2392
+  epoch     2/2  loss 0.0581  val 0.0593
+  accuracy  6/17 held-out calls exact, scored on the W4 weights the archive ships
+  adapter   checkpoints/padros_lora.safetensors
+  next      cactus build checkpoints/needle3.safetensors --lora checkpoints/padros_lora.safetensors
+  note      local tuning leaves the confidence head untrained; cactus build drops it and confidence reports None
+FINETUNE_KOD: 0
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  base      /root/.cache/cactus/models/needle3/d6c7d6a2e9655505e0f8e23339356dd1705900eb/needle3.cact  35.34 MB
+  merged    5 weight groups  checkpoints/padros_lora.safetensors
+  dropped   the confidence head; it is not trained locally, so confidence reports None
+  depth     20 layers
+  wrote     /content/pn/padros-termux.cact  63.44 MB  574 tensors  W4A8
+  next      cactus.Needle(weights='/content/pn/padros-termux.cact', tools=[...])
+BUILD_KOD: 0
