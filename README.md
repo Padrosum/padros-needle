@@ -1,6 +1,12 @@
 # Padros Needle
 
-Padros Termux (`termux-padros`, `ajan` ve `ae`) için Cactus Needle 3 (121M, Apache-2.0) tabanlı yerel araç çağırma modeli ve Galaxy S25 (`android-arm64`) çalıştırıcısı.
+Padros Termux (`termux-padros`, `ajan` ve `ae`) için [Cactus Needle 3](https://huggingface.co/Cactus-Compute/needle3) (121M, Apache-2.0) tabanlı yerel Türkçe araç çağırma modeli ve Galaxy S25 (`android-arm64`) çalıştırıcısı.
+
+- **Kaggle Models:** [alihankaraku/padros-needle-termux](https://www.kaggle.com/models/alihankaraku/padros-needle-termux) (`Other/v2-w4a8` + `Jax/v2-lora`)
+- **Veri seti:** [Padrosum/tr-termux-api-100m](https://github.com/Padrosum/tr-termux-api-100m)
+- **Termux entegrasyonu:** [Padrosum/termux-padros](https://github.com/Padrosum/termux-padros)
+
+> **Güvenlik uyarısı:** Model küçüktür ve sık yanılabilir (özellikle kapsam dışı cümlelerde kelime benzerliğine kapılarak yanlış araç önerebilir). **Onay ve doğrulama katmanı olmadan doğrudan sistem komutu çalıştırmak için kullanmayın.**
 
 ## Sürüm v0.2.0 (31 Aralık 2026)
 
@@ -32,11 +38,13 @@ cd padros-needle-v2-android-arm64
 
 ```
 e819fd1ced23bcc79f2dc732cc1c1afea959873c506dab9ec32420b8ed4495fd  padros-termux-v2.tgz
+d4178ba1b58cc11d3807146777013ae1e842fc4b28fabbb68eea9cd1f06263fa  padros-termux-v2.cact
+18576d9b627f87d550d51072ca47c7fd1c0e23a96840150a18a4a40cfc63f60d  padros_v2_lora.safetensors
 ```
 
 ## Lisans
 
-Taban model (`Cactus-Compute/needle3`) ve Cactus çalışma zamanı **Apache-2.0** lisanslıdır.
+Bu depo (eğitim/ölçüm betikleri, `veri_v2/`, sarmalayıcılar ve `v0.2.0` model ağırlıkları) **Apache License 2.0** lisanslıdır (`LICENSE`). Taban model (`Cactus-Compute/needle3`) ve Cactus çalışma zamanı da Apache-2.0 lisanslıdır; atıf ve değişiklik ayrıntıları için `NOTICE` dosyasına bakın.
 
 ## Destek ol
 

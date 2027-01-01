@@ -1,0 +1,19 @@
+Padros Needle — Apache License 2.0
+Copyright 2026-2027 Padrosum
+
+Bu depodaki model ağırlıkları (v0.2.0 / padros-termux-v2.cact ve
+padros_v2_lora.safetensors) Cactus Compute'un Needle 3 modelinden türetilmiştir:
+https://huggingface.co/Cactus-Compute/needle3 (Apache-2.0)
+
+Değişiklik: Padrosum, Türkçe Termux:API, ae ve termux-padros komutları için
+LoRA (rank=32, alpha=64) ile ince ayar yaptı, ağırlıkları birleştirip W4A8
+biçiminde yeniden niceledi (31 Aralık 2026).
+
+Release paketlerindeki cactus ikilisi Cactus Compute'un değiştirilmemiş
+çalışma zamanıdır:
+https://github.com/cactus-compute/cactus (Apache-2.0)
+
+Bu proje Cactus Compute'un ürünü değildir ve Cactus Compute ile bir bağı
+yoktur. v1 hazırlık betiğinde (hazirla_needle.py) isteğe bağlı başvurulan
+Padrosum/tr-agent-100m veri seti ayrı olarak GPL-3.0-or-later lisanslıdır,
+bu depoya dahil değildir ve v2 modelinde kullanılmamıştır.
